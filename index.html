@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graviti Pharmaceuticals - Ticketing System</title>
+    <style>
+        /* Existing styles remain unchanged */
+        /* Add new styles below */
+        .ticket-status-checker {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .ticket-status-checker input {
+            padding: 12px;
+            width: 250px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            margin-right: 10px;
+        }
+        .ticket-status-checker button {
+            padding: 12px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .status-result {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            display: none;
+        }
+    </style>
+    <!-- ... (rest of the existing styles) ... -->
+</head>
+<body>
+    <!-- User Ticket Form (Default Page) -->
+    <div id="userForm" class="user-form">
+        <div class="login-header">
+            <h2>Graviti Pharmaceuticals</h2>
+            <p>Submit a Support Ticket</p>
+        </div>
+
+        <!-- ✅ Ticket Status Checker -->
+        <div class="ticket-status-checker">
+            <input type="text" id="ticketIdInput" placeholder="Enter your Ticket ID (e.g., GRP-001)">
+            <button onclick="checkTicketStatus()">Check Status</button>
+            <div id="statusResult" class="status-result"></div>
+        </div>
+
+        <!-- Existing form fields -->
+        <div class="form-group">
+            <label for="userDepartment">Department:</label>
+            <select id="userDepartment" required>
+                <option value="">Select Department</option>
+                <option value="IT">IT Department</option>
+                <option value="Admin">Admin Department</option>
+                <option value="Civil">Civil Department</option>
+                <option value="QA">Quality Assurance</option>
+                <option value="Production">Production</option>
+                <option value="Research">Research & Development</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="userName">Full Name:</label>
+            <input type="text" id="userName" placeholder="Enter your full name" required>
+        </div>
+        <div class="form-group">
+            <label for="employeeCode">Employee Code:</label>
+            <input type="text" id="employeeCode" placeholder="Enter your employee code" required>
+        </div>
+        <div class="form-group">
+            <label for="issueDescription">Issue Description:</label>
+            <textarea id="issueDescription" placeholder="Briefly describe your issue..." required></textarea>
+        </div>
+        <button class="submit-btn" onclick="submitUserTicket()">Submit Ticket</button>
+
+        <div class="admin-link">
+            <a href="#" onclick="showAdminLogin()">Admin Login</a>
+        </div>
+    </div>
+
+    <!-- ... (rest of the existing HTML remains unchanged) ... -->
+
+    <script>
+        // ✅ Ticket Status Checker for Users
+        function checkTicketStatus() {
+            const ticketId = document.getElementById('ticketIdInput').value.trim().toUpperCase();
+            if (!ticketId) {
+                alert('Please enter a ticket ID.');
+                return;
+            }
+
+            const storedTickets = JSON.parse(localStorage.getItem('gravitiTickets') || '[]');
+            const ticket = storedTickets.find(t => t.id === ticketId);
+
+            const resultDiv = document.getElementById('statusResult');
+            if (ticket) {
+                resultDiv.innerHTML = `
+                    <strong>Ticket ID:</strong> ${ticket.id}<br>
+                    <strong>Status:</strong> ${ticket.status}<br>
+                    <strong>Assigned To:</strong> ${ticket.assignedTo || 'Unassigned'}<br>
+                    <strong>Last Updated:</strong> ${new Date(ticket.lastModified).toLocaleString()}
+                `;
+                resultDiv.style.display = 'block';
+            } else {
+                resultDiv.innerHTML = '❌ Ticket not found.';
+                resultDiv.style.display = 'block';
+            }
+        }
+
+        // ✅ Auto-close modal after Super Admin assigns or updates ticket
+        function assignTicket() {
+            const assignToData = document.getElementById('assignTo').value;
+            const severity = document.getElementById('severityLevel').value;
+            const notes = document.getElementById('assignmentNotes').value;
+
+            if (!assignToData) {
+                alert('Please select a team member.');
+                return;
+            }
+
+            const memberData = JSON.parse(assignToData);
+            const ticket = tickets.find(t => t.id === currentTicketId);
+
+            if (ticket) {
+                ticket.assignedTo = memberData.name;
+                ticket.assignedEmail = memberData.email;
+                ticket.assignedDepartment = memberData.department;
+                ticket.status = 'In Progress'; // ✅ Move to In Progress
+                ticket.severity = severity;
+                ticket.lastModified = new Date().toISOString();
+                ticket.assignmentNotes = notes;
+
+                updateKanbanBoard();
+                updateStats();
+                saveTicketsToStorage();
+                closeModal('assignModal');
+                showNotification(`✅ Ticket ${currentTicketId} assigned to ${memberData.name}`);
+            }
+        }
+
+        // ✅ Ensure ticket moves to Resolved when completed
+        function updateTicketStatus(ticketId, newStatus) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (ticket) {
+                ticket.status = newStatus;
+                ticket.lastModified = new Date().toISOString();
+                updateKanbanBoard();
+                updateStats();
+                saveTicketsToStorage();
+                document.querySelectorAll('.modal').forEach(modal => modal.remove());
+                showNotification(`✅ Ticket ${ticketId} moved to ${newStatus}`);
+            }
+        }
+
+        // ✅ Initialize system
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSystem();
+        });
+    </script>
+</body>
+</html>
